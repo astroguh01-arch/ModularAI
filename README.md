@@ -10,7 +10,7 @@ Modular AI has Conditions,Limits,States and Responses.
  * A State is what the result of a condition is such as when Condition Close is true then State is Attack
  * A Response is the action the ai takes when in a given state.
  * A Phase is simply another set of rules followed when the hp of the ai is at some given value,although it could be edited to be changed at any condition
- * A Weight is a value given to a condition functioning as its importance. Higher Weights win, and when they do there is a WeightFunc to adjust the weights after winning if you want to.
+ * A Weight is a value given to a condition functioning as its importance.
  
  ## Example
 
