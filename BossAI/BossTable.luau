@@ -36,7 +36,7 @@ local module = {
 	Test = {
 		Conditions = {
 			[1] = {
-				{ Condition = isClose, Limit = true, State = "ShortCombo" },
+				{ Condition = isClose, Limit = true, State = "ShortCombo",Weight = 0.8 },
 				{ Condition = isFarReady, Limit = true, State = "Far" },
 				{ Condition = isFarOnCooldown, Limit = true, State = "Chase" },
 				{ Condition = isCloseCD, Limit = true, State = "Chase" },
