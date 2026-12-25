@@ -2,7 +2,7 @@ local NormalAI = {}
 NormalAI.__index = NormalAI
 
 
-
+-- Author: Fentix/GreenModt/Famix
 
 
 
