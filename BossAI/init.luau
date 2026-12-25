@@ -48,6 +48,8 @@ local function GetTargetData(Target,Info)
 
 end
 local function State(Info)
+	local M = -math.huge
+	local W = 1
 	local nextPhaseHealth = Info.PhaseHP[Info.Phase + 1]
 	if nextPhaseHealth and Info.Stat._Char.Humanoid.Health <= nextPhaseHealth then
 		Info.Phase += 1
@@ -58,15 +60,45 @@ local function State(Info)
 		return
 	end
 
-	for _, condition in pairs(conditions) do
+	for _, condition in ipairs(conditions) do
 		if condition.Condition then
 			if condition.Condition(Info) == condition.Limit then
-				Info.State = condition.State
+				if condition.Weight == nil then
+					W = condition.State
+					break
+				elseif condition.Weight then
+					local Weight = condition.Weight
+
+					if type(Weight) == "function" then
+						Weight = Weight(Info)
+					end
+					if condition.Weight > M then
+					M = condition.Weight
+					W = condition.State
+					condition.WeightAdjust(Info)
+					end
+				end
+				
 			end
 		elseif condition.Stat and Info.Stat[condition.Stat] == condition.Limit then
-			Info.State = condition.State
+			if condition.Weight == nil then
+				W = condition.State
+				break
+			elseif condition.Weight then
+				local Weight = condition.Weight
+
+				if type(Weight) == "function" then
+					Weight = Weight(Info)
+				end
+				if condition.Weight > M then
+					M = condition.Weight
+					W = condition.State
+					condition.WeightAdjust(Info)
+				end
+			end
 		end
 	end
+	Info.State = W
 end
 	local function AiRuntime()
 		ServerRunning = true
@@ -155,9 +187,27 @@ function NormalAI.New(CombatData,Weapon)
 	Info.Combo = 1
 	Info.State = "None"
 	Info.Boss = CombatData.Stat.Boss
-	Info.Stat.Conditions = require(game.ReplicatedStorage.BossTable)[Info.Boss].Conditions
-	Info.Stat.Responses = require(game.ReplicatedStorage.BossTable)[Info.Boss].Responses
-	Info.PhaseHP = require(game.ReplicatedStorage.BossTable)[Info.Boss].PhaseHP
+	local function DeepCopy(Original)
+		if type(Original) ~= "table" then
+			return Original
+		end
+
+		local Copy = {}
+
+		for Key, Value in pairs(Original) do
+			Copy[Key] = DeepCopy(Value)
+		end
+
+		return Copy
+	end
+
+	local Boss = DeepCopy(
+		require(game.ReplicatedStorage.BossTable)[Info.Boss]
+	)
+
+	Info.Stat.Conditions = Boss.Conditions
+	Info.Stat.Responses = Boss.Responses
+	Info.PhaseHP = Boss.PhaseHP
 
 	Info.Connections = {}
 	Info.AO = Instance.new("AlignOrientation", Info.Stat._Char.HumanoidRootPart)
